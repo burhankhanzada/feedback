@@ -20,7 +20,7 @@ class FeedbackBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (FeedbackTheme.of(context).sheetIsDraggable) {
+    if (FeedbackTheme.of(context).bottomSheetTheme.sheetIsDraggable) {
       return DraggableScrollableActuator(
         child: _DraggableFeedbackSheet(
           feedbackBuilder: feedbackBuilder,
@@ -33,9 +33,9 @@ class FeedbackBottomSheet extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: SizedBox(
         height: MediaQuery.of(context).size.height *
-            FeedbackTheme.of(context).feedbackSheetHeight,
+            FeedbackTheme.of(context).bottomSheetTheme.feedbackSheetHeight,
         child: Material(
-          color: FeedbackTheme.of(context).feedbackSheetColor,
+          color: FeedbackTheme.of(context).bottomSheetTheme.feedbackSheetColor,
           // Pass a null scroll controller because the sheet is not drag
           // enabled.
           child: Navigator(
@@ -90,16 +90,18 @@ class _DraggableFeedbackSheetState extends State<_DraggableFeedbackSheet> {
     final MediaQueryData query = MediaQuery.of(context);
     // We need to recalculate the collapsed height to account for the safe area
     // at the top and the keyboard (if present).
-    final double collapsedHeight = feedbackTheme.feedbackSheetHeight *
-        query.size.height /
-        (query.size.height - query.padding.top - query.viewInsets.bottom);
+    final double collapsedHeight =
+        feedbackTheme.bottomSheetTheme.feedbackSheetHeight *
+            query.size.height /
+            (query.size.height - query.padding.top - query.viewInsets.bottom);
     return Column(
       children: [
         ValueListenableBuilder<void>(
           valueListenable: widget.sheetProgress,
           child: Container(
             height: MediaQuery.of(context).padding.top,
-            color: FeedbackTheme.of(context).feedbackSheetColor,
+            color:
+                FeedbackTheme.of(context).bottomSheetTheme.feedbackSheetColor,
           ),
           builder: (context, _, child) {
             return Opacity(
@@ -128,7 +130,9 @@ class _DraggableFeedbackSheetState extends State<_DraggableFeedbackSheet> {
                   );
                 },
                 child: Material(
-                  color: FeedbackTheme.of(context).feedbackSheetColor,
+                  color: FeedbackTheme.of(context)
+                      .bottomSheetTheme
+                      .feedbackSheetColor,
                   // A `ListView` makes the content here disappear.
                   child: DefaultTextEditingShortcuts(
                     child: Navigator(

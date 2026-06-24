@@ -69,6 +69,7 @@ class _CustomFeedbackFormState extends State<CustomFeedbackForm> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Expanded(
           child: Stack(

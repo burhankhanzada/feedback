@@ -1,6 +1,7 @@
 import 'package:feedback/src/better_feedback.dart';
 import 'package:feedback/src/l18n/translation.dart';
 import 'package:feedback/src/theme/feedback_theme.dart';
+import 'package:feedback/src/widgets/drag_handle.dart';
 import 'package:flutter/material.dart';
 
 /// Prompt the user for feedback using `StringFeedback`.
@@ -67,11 +68,14 @@ class _StringFeedbackState extends State<StringFeedback> {
                   Text(
                     FeedbackLocalizations.of(context).feedbackDescriptionText,
                     maxLines: 2,
-                    style:
-                        FeedbackTheme.of(context).bottomSheetDescriptionStyle,
+                    style: FeedbackTheme.of(context)
+                        .bottomSheetTheme
+                        .bottomSheetDescriptionStyle,
                   ),
                   TextField(
-                    style: FeedbackTheme.of(context).bottomSheetTextInputStyle,
+                    style: FeedbackTheme.of(context)
+                        .bottomSheetTheme
+                        .bottomSheetTextInputStyle,
                     key: const Key('text_input_field'),
                     maxLines: 2,
                     minLines: 2,

@@ -5,13 +5,13 @@ class ScaleAndClip extends StatelessWidget {
   const ScaleAndClip({
     super.key,
     required this.child,
-    required this.scaleFactor,
     required this.progress,
+    required this.scaleFactor,
   });
 
   final Widget child;
-  final double scaleFactor;
   final double progress;
+  final double scaleFactor;
 
   @override
   Widget build(BuildContext context) {

@@ -27,12 +27,38 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-bool _useCustomFeedback = false;
+bool _useCustomFeedback = true;
 
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
+    final theme = FeedbackThemeData(
+      background: Colors.grey,
+      drawColors: [
+        Colors.red,
+        Colors.green,
+        Colors.blue,
+        Colors.yellow,
+      ],
+      // bottomSheetTheme: FeedbackBottomSheetThemeData(
+      //   feedbackSheetColor: Colors.grey[50]!,
+      // ),
+      // cardTheme: FeedbackCardThemeData(height: 300, width: 400),
+    );
+
     return BetterFeedback(
+      theme: theme,
+      pixelRatio: 1,
+      isDesktop: true,
+      mode: FeedbackMode.draw,
+      localeOverride: const Locale('en'),
+      darkTheme: FeedbackThemeData.dark(),
+      localizationsDelegates: [
+        GlobalFeedbackLocalizationsDelegate(),
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
       // If custom feedback is not enabled, supply null and the default text
       // feedback form will be used.
       feedbackBuilder: _useCustomFeedback
@@ -41,26 +67,6 @@ class _MyAppState extends State<MyApp> {
                 scrollController: scrollController,
               )
           : null,
-      theme: FeedbackThemeData(
-        background: Colors.grey,
-        feedbackSheetColor: Colors.grey[50]!,
-        drawColors: [
-          Colors.red,
-          Colors.green,
-          Colors.blue,
-          Colors.yellow,
-        ],
-      ),
-      darkTheme: FeedbackThemeData.dark(),
-      localizationsDelegates: [
-        GlobalFeedbackLocalizationsDelegate(),
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      localeOverride: const Locale('en'),
-      mode: FeedbackMode.draw,
-      pixelRatio: 1,
       child: MaterialApp(
         title: 'Feedback Demo',
         theme: ThemeData(

@@ -1,4 +1,4 @@
-import 'package:feedback/src/controls_column.dart';
+import 'package:feedback/src/widgets/controls_column.dart';
 import 'package:feedback/src/feedback_mode.dart';
 import 'package:feedback/src/l18n/localization.dart';
 import 'package:flutter_test/flutter_test.dart';

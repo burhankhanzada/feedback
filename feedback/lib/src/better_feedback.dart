@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:feedback/feedback.dart';
-import 'package:feedback/src/debug.dart';
+import 'package:feedback/src/utilities/debug.dart';
 import 'package:feedback/src/feedback_builder/string_feedback.dart';
 import 'package:feedback/src/feedback_data.dart';
 import 'package:feedback/src/feedback_widget.dart';
@@ -32,44 +32,6 @@ typedef FeedbackBuilder = Widget Function(
   OnSubmit,
   ScrollController?,
 );
-
-/// A drag handle to be placed at the top of a draggable feedback sheet.
-///
-/// This is a purely visual element that communicates to users that the sheet
-/// can be dragged to expand it.
-///
-/// It should be placed in a stack over the sheet's scrollable element so that
-/// users can click and drag on it-the drag handle ignores pointers so the drag
-/// will pass through to the scrollable beneath.
-// TODO(caseycrogers): Replace this with a pre-built drag handle above the
-//   builder function once `DraggableScrollableController` is available in
-//   production.
-//   See: https://github.com/flutter/flutter/pull/92440.
-class FeedbackSheetDragHandle extends StatelessWidget {
-  /// Create a drag handle.
-  const FeedbackSheetDragHandle({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final FeedbackThemeData feedbackTheme = FeedbackTheme.of(context);
-    return IgnorePointer(
-      child: Container(
-        height: 20,
-        padding: const EdgeInsets.symmetric(vertical: 7.5),
-        alignment: Alignment.center,
-        color: feedbackTheme.feedbackSheetColor,
-        child: Container(
-          height: 5,
-          width: 30,
-          decoration: BoxDecoration(
-            color: feedbackTheme.dragHandleColor,
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Function which gets called when the user submits his feedback.
 /// [feedback] is the user generated feedback. A string, by default.
@@ -104,14 +66,15 @@ class BetterFeedback extends StatefulWidget {
   const BetterFeedback({
     super.key,
     required this.child,
-    this.feedbackBuilder,
-    this.themeMode,
     this.theme,
+    this.themeMode,
     this.darkTheme,
-    this.localizationsDelegates,
     this.localeOverride,
-    this.mode = FeedbackMode.draw,
+    this.feedbackBuilder,
+    this.localizationsDelegates,
     this.pixelRatio = 3.0,
+    this.isDesktop = false,
+    this.mode = FeedbackMode.draw,
   }) : assert(
           pixelRatio > 0,
           'pixelRatio needs to be larger than 0',
@@ -176,6 +139,10 @@ class BetterFeedback extends StatefulWidget {
   /// for information on the underlying implementation.
   final double pixelRatio;
 
+  /// Set to true to render the feedback ui in a fixed panel on top of the app.
+  /// Defaults to false which renders the feedback ui in a draggable sheet.
+  final bool isDesktop;
+
   /// Call `BetterFeedback.of(context)` to get an
   /// instance of [FeedbackData] on which you can call `.show()` or `.hide()`
   /// to enable or disable the feedback view.
@@ -230,10 +197,13 @@ class _BetterFeedbackState extends State<BetterFeedback> {
             builder: (context) {
               assert(debugCheckHasFeedbackLocalizations(context));
               return FeedbackWidget(
+                mode: widget.mode,
+                isDesktop: widget.isDesktop,
+                pixelRatio: widget.pixelRatio,
                 isFeedbackVisible: controller.isVisible,
                 drawColors: FeedbackTheme.of(context).drawColors,
-                mode: widget.mode,
-                pixelRatio: widget.pixelRatio,
+                // previewPadding: FeedbackTheme.of(context).previewPadding,
+                // controlPadding: FeedbackTheme.of(context).controlPadding,
                 feedbackBuilder:
                     widget.feedbackBuilder ?? simpleFeedbackBuilder,
                 child: widget.child,

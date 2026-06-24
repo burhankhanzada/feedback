@@ -40,10 +40,10 @@ class _MyAppState extends State<MyApp> {
         Colors.blue,
         Colors.yellow,
       ],
-      // bottomSheetTheme: FeedbackBottomSheetThemeData(
-      //   feedbackSheetColor: Colors.grey[50]!,
-      // ),
-      // cardTheme: FeedbackCardThemeData(height: 300, width: 400),
+      cardTheme: FeedbackCardThemeData(height: 300, width: 400),
+      bottomSheetTheme: FeedbackBottomSheetThemeData(
+        feedbackSheetColor: Colors.grey[50]!,
+      ),
     );
 
     return BetterFeedback(

@@ -369,17 +369,33 @@ class FeedbackWidgetState extends State<FeedbackWidget>
   Widget _buildCard({required FeedbackThemeData feedbackThemeData}) {
     return LayoutId(
       id: cardId,
-      child: Card(
-        elevation: 16,
-        margin: EdgeInsets.all(8),
-        child: SizedBox(
-          height: feedbackThemeData.cardTheme.height,
-          width: feedbackThemeData.cardTheme.width,
-          child: widget.feedbackBuilder(
-            context,
-            (feedback, {extras}) async {},
-            null,
-          ),
+      child: SizedBox(
+        height: feedbackThemeData.cardTheme.height,
+        width: feedbackThemeData.cardTheme.width,
+        child: Navigator(
+          onGenerateRoute: (_) {
+            return MaterialPageRoute<void>(
+              builder: (_) => Card(
+                elevation: 16,
+                margin: EdgeInsets.all(feedbackThemeData.cardTheme.margin),
+                child: widget.feedbackBuilder(
+                  context,
+                  (feedback, {extras}) async {
+                    await _sendFeedback(
+                      context,
+                      BetterFeedback.of(context).onFeedback!,
+                      screenshotController,
+                      feedback,
+                      widget.pixelRatio,
+                      extras: extras,
+                    );
+                    painterController.clear();
+                  },
+                  null,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

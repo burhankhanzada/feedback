@@ -219,8 +219,9 @@ class FeedbackWidgetState extends State<FeedbackWidget>
           builder: (context, screenshotChild) {
             return CustomMultiChildLayout(
               delegate: FeedbackLayoutDelegate(
-                displayFeedback: !animation.isDismissed,
                 query: MediaQuery.of(context),
+                displayFeedback: !animation.isDismissed,
+                previewPadding: feedbackThemeData.previewPadding,
                 sheetFraction:
                     feedbackThemeData.bottomSheetTheme.feedbackSheetHeight,
                 animationProgress: animation.value,
@@ -378,20 +379,23 @@ class FeedbackWidgetState extends State<FeedbackWidget>
               builder: (_) => Card(
                 elevation: 16,
                 margin: EdgeInsets.all(feedbackThemeData.cardTheme.margin),
-                child: widget.feedbackBuilder(
-                  context,
-                  (feedback, {extras}) async {
-                    await _sendFeedback(
-                      context,
-                      BetterFeedback.of(context).onFeedback!,
-                      screenshotController,
-                      feedback,
-                      widget.pixelRatio,
-                      extras: extras,
-                    );
-                    painterController.clear();
-                  },
-                  null,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: widget.feedbackBuilder(
+                    context,
+                    (feedback, {extras}) async {
+                      await _sendFeedback(
+                        context,
+                        BetterFeedback.of(context).onFeedback!,
+                        screenshotController,
+                        feedback,
+                        widget.pixelRatio,
+                        extras: extras,
+                      );
+                      painterController.clear();
+                    },
+                    null,
+                  ),
                 ),
               ),
             );

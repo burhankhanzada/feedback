@@ -55,6 +55,7 @@ class _StringFeedbackState extends State<StringFeedback> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Expanded(
           child: Stack(
@@ -102,7 +103,6 @@ class _StringFeedbackState extends State<StringFeedback> {
           ),
           onPressed: () => widget.onSubmit(controller.text),
         ),
-        const SizedBox(height: 8),
       ],
     );
   }

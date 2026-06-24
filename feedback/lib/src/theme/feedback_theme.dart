@@ -9,11 +9,10 @@ class FeedbackThemeData {
   /// Creates a [FeedbackThemeData].
   /// ![Theme](https://raw.githubusercontent.com/ueman/feedback/master/img/theme_description.png "Theme")
   FeedbackThemeData(
-      {this.background = Colors.grey,
+      {this.previewPadding = 8,
+      this.background = Colors.grey,
       this.activeFeedbackModeColor = blue,
       this.drawColors = defaultDrawColors,
-      EdgeInsets? previewPadding,
-      EdgeInsets? controlPadding,
       Brightness? brightness,
       ColorScheme? colorScheme,
       FeedbackCardThemeData? cardTheme,
@@ -79,6 +78,9 @@ class FeedbackThemeData {
 
   /// [ColorScheme] on the feedback UI
   late final ColorScheme colorScheme;
+
+  /// Padding around the preview.
+  late final double previewPadding;
 
   /// The theme for the card.
   late final FeedbackCardThemeData cardTheme;

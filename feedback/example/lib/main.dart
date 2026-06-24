@@ -27,7 +27,8 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-bool _useCustomFeedback = true;
+bool _useCustomFeedback = false;
+bool _useDesktopMode = false;
 
 class _MyAppState extends State<MyApp> {
   @override
@@ -40,7 +41,8 @@ class _MyAppState extends State<MyApp> {
         Colors.blue,
         Colors.yellow,
       ],
-      cardTheme: FeedbackCardThemeData(height: 300, width: 400),
+      previewPadding: 0,
+      // cardTheme: FeedbackCardThemeData(height: 300, width: 400),
       bottomSheetTheme: FeedbackBottomSheetThemeData(
         feedbackSheetColor: Colors.grey[50]!,
       ),
@@ -49,8 +51,8 @@ class _MyAppState extends State<MyApp> {
     return BetterFeedback(
       theme: theme,
       pixelRatio: 1,
-      isDesktop: true,
       mode: FeedbackMode.draw,
+      isDesktop: _useDesktopMode,
       localeOverride: const Locale('en'),
       darkTheme: FeedbackThemeData.dark(),
       localizationsDelegates: [
@@ -72,18 +74,29 @@ class _MyAppState extends State<MyApp> {
         theme: ThemeData(
           primarySwatch: _useCustomFeedback ? Colors.green : Colors.blue,
         ),
-        home: MyHomePage(_toggleCustomizedFeedback),
+        home: MyHomePage(
+          toggleDesktopMode: _toggleDesktopMode,
+          toggleCustomizedFeedback: _toggleCustomizedFeedback,
+        ),
       ),
     );
   }
 
   void _toggleCustomizedFeedback() =>
       setState(() => _useCustomFeedback = !_useCustomFeedback);
+
+  void _toggleDesktopMode() =>
+      setState(() => _useDesktopMode = !_useDesktopMode);
 }
 
 class MyHomePage extends StatelessWidget {
-  const MyHomePage(this.toggleCustomizedFeedback, {super.key});
+  const MyHomePage({
+    super.key,
+    required this.toggleDesktopMode,
+    required this.toggleCustomizedFeedback,
+  });
 
+  final VoidCallback toggleDesktopMode;
   final VoidCallback toggleCustomizedFeedback;
 
   @override
@@ -101,6 +114,7 @@ class MyHomePage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
         child: SingleChildScrollView(
           child: Column(
+            spacing: 16,
             children: <Widget>[
               const MarkdownBody(
                 data: '# How does it work?\n'
@@ -115,7 +129,6 @@ class MyHomePage extends StatelessWidget {
                     '3. To finish your feedback just write a message '
                     'below and send it by pressing the `Submit` button.',
               ),
-              const SizedBox(height: 10),
               ElevatedButton(
                 child: const Text('Open scaffold'),
                 onPressed: () {
@@ -128,6 +141,24 @@ class MyHomePage extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              ElevatedButton(
+                child: const Text('Open Dialog #1'),
+                onPressed: () {
+                  showDialog<dynamic>(
+                    context: context,
+                    builder: (_) {
+                      return AlertDialog(
+                        title: const Text("Dialog #1"),
+                        content: Container(),
+                      );
+                    },
+                  );
+                },
+              ),
+              ElevatedButton(
+                onPressed: toggleDesktopMode,
+                child: const Text('Toogle Desktop Mode'),
               ),
               const Divider(),
               ElevatedButton(
@@ -145,7 +176,6 @@ class MyHomePage extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 10),
               if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) ...[
                 TextButton(
                   child: const Text('Provide E-Mail feedback'),
@@ -166,7 +196,6 @@ class MyHomePage extends StatelessWidget {
                     });
                   },
                 ),
-                const SizedBox(height: 10),
               ],
               ElevatedButton(
                 child: const Text('Provide feedback via platform sharing'),
@@ -189,26 +218,10 @@ class MyHomePage extends StatelessWidget {
               ),
               const Divider(),
               const Text('This is the example app for the "feedback" library.'),
-              const SizedBox(height: 10),
               ElevatedButton(
                 child: const Text('Visit library page on pub.dev'),
                 onPressed: () {
                   launchUrl(Uri.parse('https://pub.dev/packages/feedback'));
-                },
-              ),
-              const SizedBox(height: 10),
-              ElevatedButton(
-                child: const Text('Open Dialog #1'),
-                onPressed: () {
-                  showDialog<dynamic>(
-                    context: context,
-                    builder: (_) {
-                      return AlertDialog(
-                        title: const Text("Dialog #1"),
-                        content: Container(),
-                      );
-                    },
-                  );
                 },
               ),
             ],

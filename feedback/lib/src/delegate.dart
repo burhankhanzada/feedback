@@ -9,22 +9,27 @@ const cardId = 'card_id';
 
 class FeedbackLayoutDelegate extends MultiChildLayoutDelegate {
   FeedbackLayoutDelegate({
-    required this.displayFeedback,
     required this.query,
     required this.sheetFraction,
+    required this.previewPadding,
+    required this.displayFeedback,
     required this.animationProgress,
   });
 
   final bool displayFeedback;
-  final MediaQueryData query;
   final double sheetFraction;
+  final MediaQueryData query;
   final double animationProgress;
+
+  // Padding added around the preview so it visually "shrinks" rather than
+  // flush-filling the available area in height-limited layouts.
+  final double previewPadding;
+
+  double get screenHeight => query.size.height;
 
   double get safeAreaHeight => query.padding.top;
 
   double get keyboardHeight => query.viewInsets.bottom;
-
-  double get screenHeight => query.size.height;
 
   // Fraction of screen height taken up by the screenshot preview.
   double get screenshotFraction =>
@@ -34,7 +39,8 @@ class FeedbackLayoutDelegate extends MultiChildLayoutDelegate {
 
   // Padding added around the preview so it visually "shrinks" rather than
   // flush-filling the available area in height-limited layouts.
-  static const double _previewPad = 16.0;
+  // Small pad for card mode to keep screenshotY > 0 (visible centering).
+  // static const double _cardPreviewPad = 4.0;
 
   @override
   void performLayout(Size size) {
@@ -54,15 +60,15 @@ class FeedbackLayoutDelegate extends MultiChildLayoutDelegate {
     // For the sheet: use sheetFraction * size.height — a DraggableScrollableSheet
     // reports its max possible height when given loose constraints, not its
     // collapsed height. Using the fraction avoids consuming all available space.
-    final double expectedFloatingHeight = cardSize.height > 0
-        ? cardSize.height
-        : sheetFraction * size.height;
+    final double expectedFloatingHeight =
+        cardSize.height > 0 ? cardSize.height : sheetFraction * size.height;
 
     // ── Step 2: layout controls, constrained to space above the float ─────────
 
-    final double controlsAvailableHeight =
-        (size.height - animationProgress * expectedFloatingHeight - safeAreaHeight)
-            .clamp(0.0, double.infinity);
+    final double controlsAvailableHeight = (size.height -
+            animationProgress * expectedFloatingHeight -
+            safeAreaHeight)
+        .clamp(0.0, double.infinity);
 
     final Size controlsSize = layoutChild(
       controlsColumnId,
@@ -81,11 +87,13 @@ class FeedbackLayoutDelegate extends MultiChildLayoutDelegate {
           BoxFit.contain,
           query.size,
           Size(
-            size.width -
-                animationProgress * (controlsSize.width + cardSize.width),
+            // Card only occupies the bottom-right corner, so don't subtract
+            // its width here — that keeps height as the limiting dimension
+            // and produces a much taller preview.
+            size.width - animationProgress * controlsSize.width,
             size.height -
                 animationProgress * expectedFloatingHeight -
-                animationProgress * (2 * _previewPad),
+                animationProgress * (2 * previewPadding),
           ),
         ).destination,
       ),
@@ -99,8 +107,7 @@ class FeedbackLayoutDelegate extends MultiChildLayoutDelegate {
     // Center the preview in the space above the floating element.
     final double spaceAboveFloat =
         size.height - animationProgress * expectedFloatingHeight;
-    final double screenshotY =
-        (spaceAboveFloat - screenShotSize.height) / 2;
+    final double screenshotY = (spaceAboveFloat - screenShotSize.height) / 2;
 
     positionChild(
       screenshotId,
